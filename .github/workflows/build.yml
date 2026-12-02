@@ -1,0 +1,33 @@
+name: Build EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requirements
+        run: pip install yt-dlp imageio-ffmpeg tkinterdnd2 pyinstaller
+
+      - name: Build EXE
+        run: >
+          pyinstaller --onefile --windowed --noconfirm
+          --name VideoDownloadManager
+          --collect-all yt_dlp
+          --collect-all imageio_ffmpeg
+          --collect-all tkinterdnd2
+          VideoDownloadManager.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: VideoDownloadManager-exe
+          path: dist/VideoDownloadManager.exe
